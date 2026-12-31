@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f29">
+  <title>Field Console · FruiSense AI</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #173a31;
+      --muted: #71877e;
+      --green: #157b61;
+      --green-dark: #102f29;
+      --mint: #e6f4ec;
+      --paper: #f4f8f5;
+      --line: #e0eae4;
+      --white: #fff;
+      --amber: #a56d19;
+      --red: #b24636;
+      font: 14px/1.5 "Segoe UI", Inter, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    .layout { min-height: 100vh; display: grid; grid-template-columns: 232px minmax(0, 1fr); }
+    .rail { position: sticky; top: 0; height: 100vh; padding: 22px 14px; display: flex; flex-direction: column; background: var(--green-dark); color: #d7e8df; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 2px 8px 26px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: #073a2d; background: #54d6ad; font-size: 19px; }
+    .brand strong, .brand small { display: block; }
+    .brand strong { color: #fff; font-size: 16px; }
+    .brand small { color: #8eb3a4; font-size: 9px; letter-spacing: 1.7px; }
+    .rail-label { padding: 8px 10px; color: #80a394; font-size: 10px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+    .rail a { display: flex; align-items: center; gap: 10px; padding: 10px; margin: 2px 0; border-radius: 9px; color: #adc9bc; font-size: 12px; }
+    .rail a:hover, .rail a.active { color: #fff; background: #1d4b40; }
+    .rail .rail-footer { margin-top: auto; padding: 13px 10px 0; border-top: 1px solid #2a5147; color: #94b5a8; font-size: 10px; }
+    .connection { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #50c99d; box-shadow: 0 0 0 4px #50c99d25; }
+    .dot.offline { background: #d97b66; box-shadow: 0 0 0 4px #d97b6625; }
+    main { min-width: 0; }
+    .topbar { min-height: 74px; padding: 12px clamp(18px, 4vw, 46px); display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); background: #ffffffd9; }
+    .crumb { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: 1.3px; text-transform: uppercase; }
+    .topbar h1 { margin: 2px 0 0; font-size: 20px; letter-spacing: -.4px; }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .content { width: min(1380px, 100%); margin: 0 auto; padding: 26px clamp(16px, 4vw, 46px) 50px; }
+    .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: clamp(20px, 3vw, 30px); border: 1px solid #cfe7da; border-radius: 16px; background: linear-gradient(115deg, #e1f3e9 0%, #f5faf6 80%); }
+    .eyebrow { color: var(--green); font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+    .hero h2 { max-width: 700px; margin: 7px 0 8px; font-size: clamp(24px, 3vw, 34px); line-height: 1.14; letter-spacing: -1px; }
+    .hero p { max-width: 700px; margin: 0; color: #60786e; font-size: 13px; }
+    .hero-aside { min-width: 180px; padding: 13px 15px; border: 1px solid #d5e9dd; border-radius: 11px; background: #ffffffa8; }
+    .hero-aside strong, .hero-aside span { display: block; }
+    .hero-aside strong { font-size: 12px; }
+    .hero-aside span { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 17px 0 22px; }
+    .step { display: flex; align-items: center; gap: 9px; min-height: 54px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .step b { width: 25px; height: 25px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 8px; color: var(--green); background: var(--mint); font-size: 11px; }
+    .step span { color: #536f63; font-size: 10px; font-weight: 700; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 17px; }
+    .metric { padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: 0 5px 16px #163a3010; }
+    .metric span, .metric small { display: block; color: var(--muted); font-size: 10px; }
+    .metric strong { display: block; margin: 4px 0 1px; font-size: 25px; letter-spacing: -.8px; }
+    .grid { display: grid; grid-template-columns: minmax(300px, .75fr) minmax(0, 1.25fr); gap: 15px; align-items: start; }
+    .stack { display: grid; gap: 15px; }
+    .card { min-width: 0; padding: 19px; border: 1px solid var(--line); border-radius: 13px; background: #fff; box-shadow: 0 5px 18px #163a3009; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .card-head h3 { margin: 3px 0 0; font-size: 16px; letter-spacing: -.3px; }
+    .card-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .field { display: grid; gap: 5px; color: #526e63; font-size: 10px; font-weight: 750; }
+    .field.full { grid-column: 1 / -1; }
+    .field input, .field select, .field textarea, .filter-input { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #dce8e1; border-radius: 8px; outline: none; color: #244b3e; background: #fbfdfb; font-size: 12px; }
+    .field input:focus, .field select:focus, .field textarea:focus, .filter-input:focus { border-color: #69b294; box-shadow: 0 0 0 3px #69b29420; }
+    .field textarea { resize: vertical; }
+    .hint { margin: 11px 0 0; color: #788f85; font-size: 10px; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 13px; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; color: #fff; background: var(--green); font-size: 11px; font-weight: 750; transition: .15s ease; }
+    .btn:hover { background: #10674f; transform: translateY(-1px); }
+    .btn.secondary { border-color: #dceae2; color: #316a55; background: #edf6f0; }
+    .btn.secondary:hover { background: #e0f0e6; }
+    .btn.ghost { border-color: #e4ece7; color: #647d72; background: #fff; }
+    .btn:disabled { opacity: .58; cursor: wait; transform: none; }
+    .icon-button { width: 34px; min-height: 34px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; color: #536e63; background: #fff; }
+    .section-label { margin: 18px 0 9px; color: #789087; font-size: 10px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; }
+    .batch-toolbar { display: flex; align-items: center; gap: 8px; }
+    .filter-input { max-width: 210px; padding: 8px 10px; }
+    .batch-list { display: grid; gap: 10px; }
+    .batch { padding: 14px; border: 1px solid #e1ebe5; border-radius: 11px; background: #fff; }
+    .batch.selected { border-color: #79b99d; box-shadow: 0 0 0 3px #79b99d20; }
+    .batch-top { display: flex; justify-content: space-between; gap: 12px; }
+    .batch-title { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .batch-title strong { font-size: 13px; }
+    .fruit-tag { padding: 3px 7px; border-radius: 6px; color: #4a7562; background: #eff6f1; font-size: 9px; font-weight: 750; }
+    .batch-sub { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .risk { align-self: flex-start; padding: 5px 8px; border-radius: 20px; color: #697e74; background: #edf2ef; font-size: 9px; font-weight: 800; }
+    .risk.low { color: #167354; background: #e1f4e9; }
+    .risk.medium { color: #986516; background: #fff2d6; }
+    .risk.high, .risk.critical { color: #a53d30; background: #ffebe6; }
+    .batch-data { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
+    .batch-data div { padding: 8px; border-radius: 7px; background: #f5f8f6; }
+    .batch-data span, .batch-data b { display: block; }
+    .batch-data span { color: #82948c; font-size: 9px; }
+    .batch-data b { margin-top: 2px; color: #34594c; font-size: 10px; }
+    .batch-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px; }
+    .batch-foot .btn { min-height: 30px; padding: 6px 9px; font-size: 10px; }
+    .selected-panel { margin-top: 13px; padding: 14px; border: 1px solid #e4ede7; border-radius: 10px; background: #fbfdfb; }
+    .selected-panel h4 { margin: 0; font-size: 12px; }
+    .selected-panel > p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+    .view-files { display: grid; gap: 7px; margin-top: 10px; }
+    .view-file { display: grid; grid-template-columns: minmax(0, 1fr) 100px 28px; align-items: center; gap: 6px; }
+    .view-file span { overflow: hidden; color: #526f63; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .view-file select { min-width: 0; padding: 6px; border: 1px solid #dce8e1; border-radius: 6px; color: #315846; background: #fff; font-size: 10px; }
+    .view-file button { border: 0; color: #a64b3a; background: transparent; }
+    .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .view-gallery { display: flex; gap: 8px; overflow-x: auto; margin: 12px 0 2px; }
+    .view-gallery a { min-width: 108px; color: #698076; font-size: 9px; }
+    .view-gallery img { display: block; width: 108px; height: 76px; margin-bottom: 4px; border-radius: 7px; object-fit: cover; background: #eef4f0; }
+    .explanation { margin-top: 10px; padding: 11px; border-left: 3px solid #8bc4a7; border-radius: 0 7px 7px 0; color: #627c70; background: #f0f7f2; font-size: 10px; line-height: 1.5; }
+    .explanation strong { display: block; margin-bottom: 4px; color: #32614c; font-size: 10px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; min-width: 560px; border-collapse: collapse; text-align: left; }
+    th { padding: 8px; color: #82948c; font-size: 9px; letter-spacing: .6px; text-transform: uppercase; }
+    td { padding: 10px 8px; border-top: 1px solid #edf2ef; color: #526f63; font-size: 10px; vertical-align: middle; }
+    .trend { display: grid; gap: 7px; }
+    .trend-row { display: grid; grid-template-columns: 96px 1fr 54px; align-items: center; gap: 8px; color: #688176; font-size: 10px; }
+    .bar { height: 7px; overflow: hidden; border-radius: 10px; background: #edf2ef; }
+    .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #4cb58a, #9ad5ab); }
+    .small { color: var(--muted); font-size: 10px; }
+    .notice { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #f1e4c6; border-radius: 8px; color: #81652f; background: #fffaf0; font-size: 10px; }
+    .empty { padding: 25px 12px; text-align: center; color: #81958c; font-size: 11px; }
+    .empty strong { display: block; margin-bottom: 3px; color: #416455; font-size: 13px; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 20; max-width: min(420px, calc(100vw - 40px)); padding: 12px 15px; border: 1px solid #cfe6d7; border-radius: 10px; color: #24583f; background: #eff8f1; box-shadow: 0 12px 34px #13382b22; font-size: 11px; }
+    .toast.error { border-color: #f0d2c9; color: #923d30; background: #fff1ed; }
+    .toast[hidden] { display: none; }
+    .footnote { margin-top: 16px; color: #82938c; font-size: 9px; line-height: 1.5; }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 200px minmax(0, 1fr); }
+      .steps { grid-template-columns: repeat(3, 1fr); }
+      .grid { grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr); }
+    }
+    @media (max-width: 820px) {
+      .layout { grid-template-columns: 1fr; }
+      .rail { position: static; height: auto; padding: 9px 14px; flex-direction: row; align-items: center; gap: 7px; overflow-x: auto; }
+      .brand { flex: 0 0 auto; padding: 3px 9px 3px 0; }
+      .brand-mark { width: 32px; height: 32px; }
+      .brand small, .rail-label, .rail-footer { display: none; }
+      .rail a { flex: 0 0 auto; padding: 8px 9px; font-size: 10px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      .topbar { min-height: 62px; }
+      .topbar h1 { font-size: 17px; }
+      .content { padding-top: 16px; }
+      .hero { flex-direction: column; }
+      .hero-aside { width: 100%; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .metric { padding: 13px; }
+      .metric strong { font-size: 21px; }
+      .batch-toolbar { align-items: stretch; flex-direction: column; }
+      .filter-input { max-width: none; }
+      .batch-data { grid-template-columns: repeat(2, 1fr); }
+      .check-grid { grid-template-columns: 1fr; }
+      .view-file { grid-template-columns: minmax(0, 1fr) 88px 25px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="rail" aria-label="Field console navigation">
+      <a class="brand" href="/field-console.html" aria-label="FruiSense Field Console">
+        <span class="brand-mark">✿</span><span><strong>FruiSense</strong><small>FIELD CONSOLE</small></span>
+      </a>
+      <span class="rail-label">Operations</span>
+      <a class="active" href="#overview">◫ &nbsp; Field console</a>
+      <a href="#intake">＋ &nbsp; New batch</a>
+      <a href="#batches">▦ &nbsp; Batch queue</a>
+      <a href="#reports">▤ &nbsp; Reports</a>
+      <a href="/dashboard">↗ &nbsp; Existing dashboard</a>
+      <div class="rail-footer">
+        Add-on page; existing app untouched.
+        <div class="connection"><i id="connectionDot" class="dot offline"></i><span id="connectionLabel">Checking API…</span></div>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <div><div class="crumb">Operations / Field console</div><h1>Fruit quality & batch intelligence</h1></div>
+        <div class="top-actions">
+          <button id="refreshButton" class="icon-button" title="Refresh records" aria-label="Refresh records">↻</button>
+          <a class="btn secondary" href="/inventory">Original inventory view ↗</a>
+        </div>
+      </header>
+      <div class="content" id="overview">
+        <section class="hero">
+          <div>
+            <div class="eyebrow">Practical, traceable operations</div>
+            <h2>Inspect the batch. See what needs attention. Act before food is lost.</h2>
+            <p>Create stock records, capture multiple fruit views, record storage conditions, and keep estimates distinct from observed outcomes. Start with a batch below; existing dashboard and YOLO model stay unchanged.</p>
+          </div>
+          <div class="hero-aside"><strong>AI vs. human vs. estimate</strong><span>YOLO: Fresh / Rotten detections</span><span>Staff: visual grade and checklist</span><span>Rules: shelf-life and waste risk</span></div>
+        </section>
+        <section class="steps" aria-label="Suggested workflow">
+          <div class="step"><b>1</b><span>Create a batch</span></div><div class="step"><b>2</b><span>Capture multiple views</span></div><div class="step"><b>3</b><span>Record storage conditions</span></div><div class="step"><b>4</b><span>Review priority and action</span></div><div class="step"><b>5</b><span>Export actual records</span></div>
+        </section>
+        <section class="metrics" aria-label="Live workspace metrics">
+          <div class="metric"><span>Tracked batches</span><strong id="metricBatches">—</strong><small>Saved batch records</small></div>
+          <div class="metric"><span>Units on hand</span><strong id="metricUnits">—</strong><small>Current batch quantities</small></div>
+          <div class="metric"><span>Needs attention</span><strong id="metricAttention">—</strong><small>Estimated high / critical risk</small></div>
+          <div class="metric"><span>Actual waste logged</span><strong id="metricWaste">—</strong><small>Recorded discarded units</small></div>
+        </section>
+        <div class="grid">
+          <div class="stack">
+            <section class="card" id="intake">
+              <div class="card-head"><div><div class="eyebrow">Receiving desk</div><h3>Create a fruit batch</h3><p>Assign a unique batch record for stock and inspection.</p></div><span aria-hidden="true">📦</span></div>
+              <form id="createBatchForm">
+                <div class="form-grid">
+                  <label class="field">Fruit type<select name="fruit_type" required><option>Apple</option><option>Banana</option><option>Grape</option><option>Guava</option><option>Jujube</option><option>Orange</option><option>Pomegranate</option><option>Strawberry</option></select></label>
+                  <label class="field">Quantity<input name="quantity" type="number" min="1" max="1000000" placeholder="e.g. 48" required></label>
+                  <label class="field">Date received<input name="date_received" type="date" required></label>
+                  <label class="field">Temperature °C<input name="storage_temperature" type="number" step="0.1" min="-30" max="60" placeholder="Optional"></label>
+                  <label class="field">Humidity %<input name="humidity" type="number" step="0.1" min="0" max="100" placeholder="Optional"></label>
+                </div>
+                <p class="hint">Enter both temperature and humidity or leave both blank. New stock is recorded in the existing SQLite database.</p>
+                <div class="actions"><button class="btn" type="submit">＋ Create batch</button></div>
+              </form>
+            </section>
+            <section class="card" id="reports">
+              <div class="card-head"><div><div class="eyebrow">Review & export</div><h3>Operational reports</h3><p>CSV files are generated from saved records—not sample statistics.</p></div><span aria-hidden="true">▤</span></div>
+              <div class="actions">
+                <a class="btn secondary" href="http://127.0.0.1:5000/api/reports.csv?type=batches">↓ Batch report</a>
+                <a class="btn secondary" href="http://127.0.0.1:5000/api/reports.csv?type=analyses">↓ YOLO analyses</a>
+                <a class="btn secondary" href="http://127.0.0.1:5000/api/reports.csv?type=waste">↓ Actual waste</a>
+              </div>
+              <div class="notice">Recorded model outputs are not ground-truth accuracy. Estimated risk is not actual food waste.</div>
+            </section>
+            <section class="card">
+              <div class="card-head"><div><div class="eyebrow">Condition trend</div><h3>Stored YOLO observations</h3><p id="conditionCaption">Database-backed Fresh / Rotten counts.</p></div></div>
+              <div class="trend" id="conditionTrend"><div class="empty">Loading recorded analyses…</div></div>
+              <p class="footnote">Counts represent model-output rows and may include the same fruit in multiple views. They do not measure model accuracy.</p>
+            </section>
+          </div>
+          <div class="stack">
+            <section class="card" id="batches">
+              <div class="card-head">
+                <div><div class="eyebrow">Inventory & priority queue</div><h3>Current batches</h3><p>Sorted by the latest estimated attention priority.</p></div>
+                <div class="batch-toolbar"><input class="filter-input" id="batchSearch" type="search" placeholder="Search fruit or batch…" aria-label="Search batches"></div>
+              </div>
+              <div class="batch-list" id="batchList"><div class="empty"><strong>Loading workspace…</strong>Connecting to current batch records.</div></div>
+            </section>
+            <section class="card" id="selectedCard" hidden>
+              <div class="card-head"><div><div class="eyebrow">Batch workspace</div><h3 id="selectedTitle">Selected batch</h3><p id="selectedSummary"></p></div><button id="closeSelected" class="icon-button" aria-label="Close selected batch">×</button></div>
+              <div id="selectedDetails"></div>
+            </section>
+          </div>
+        </div>
+        <p class="footnote">Planning estimates use unvalidated rules and are not food-safety determinations. Manual readings are not sensor readings. A future sensor can use the existing reading API only after a real device adapter is implemented.</p>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const API = 'http://127.0.0.1:5000';
+      const MAX_IMAGES = 8;
+      const state = { batches: [], selectedId: null, analytics: null };
+      const $ = (id) => document.getElementById(id);
+      const html = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      })[char]);
+      let toastTimer;
+
+      function notify(message, error = false) {
+        const toast = $('toast');
+        toast.textContent = message;
+        toast.classList.toggle('error', error);
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 4500);
+      }
+
+      async function request(path, options = {}) {
+        let response;
+        try {
+          response = await fetch(`${API}${path}`, options);
+        } catch (_error) {
+          throw new Error('Cannot reach the Flask API at 127.0.0.1:5000. Start the existing backend and try again.');
+        }
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || `The API request failed (${response.status}).`);
+        return payload;
+      }
+
+      async function refresh() {
+        $('refreshButton').disabled = true;
+        try {
+          const [health, batches, summary, analytics] = await Promise.all([
+            request('/health'),
+            request('/api/batches'),
+            request('/api/insights/summary'),
+            request('/api/analytics'),
+          ]);
+          state.batches = batches.batches || [];
+          state.analytics = analytics;
+          $('connectionDot').classList.toggle('offline', !health.model_loaded);
+          $('connectionLabel').textContent = health.model_loaded ? 'YOLO API online' : 'API online · model unavailable';
+          $('metricBatches').textContent = summary.batch_count ?? 0;
+          $('metricUnits').textContent = summary.units_on_hand ?? 0;
+          $('metricAttention').textContent = summary.attention_batches ?? 0;
+          $('metricWaste').textContent = summary.actual_waste_units ?? 0;
+          renderConditionTrend(analytics.condition_counts || []);
+          renderBatches();
+          if (state.selectedId != null) {
+            const selected = state.batches.find(batch => batch.id === state.selectedId);
+            if (selected) renderSelected(selected);
+            else closeSelected();
+          }
+        } catch (error) {
+          $('connectionDot').classList.add('offline');
+          $('connectionLabel').textContent = 'API unavailable';
+          $('batchList').innerHTML = `<div class="empty"><strong>Could not load records</strong>${html(error.message)}</div>`;
+          notify(error.message, true);
+        } finally {
+          $('refreshButton').disabled = false;
+        }
+      }
+
+      function renderConditionTrend(rows) {
+        const total = rows.reduce((sum, item) => sum + Number(item.count || 0), 0);
+        const fresh = rows.find(item => item.condition === 'Fresh')?.count || 0;
+        $('conditionCaption').textContent = total
+          ? `${fresh} Fresh and ${total - fresh} Rotten rows out of ${total} model observations.`
+          : 'No YOLO prediction records yet.';
+        $('conditionTrend').innerHTML = rows.length
+          ? rows.map(item => {
+            const value = Number(item.count || 0);
+            const percent = total ? value / total * 100 : 0;
+            return `<div class="trend-row"><span>${html(item.condition || 'Unknown')}</span><div class="bar"><i style="width:${percent.toFixed(1)}%"></i></div><strong>${value} · ${percent.toFixed(1)}%</strong></div>`;
+          }).join('')
+          : '<div class="empty">Run a fruit analysis to see recorded model observations.</div>';
+      }
+
+      function renderBatches() {
+        const search = $('batchSearch').value.trim().toLowerCase();
+        const records = state.batches.filter(batch =>
+          `${batch.batch_code} ${batch.fruit_type} ${batch.risk_level}`.toLowerCase().includes(search)
+        );
+        $('batchList').innerHTML = records.length
+          ? records.map(batch => batchCard(batch)).join('')
+          : `<div class="empty"><strong>${search ? 'No matching batches' : 'No batches yet'}</strong>${search ? 'Try another search.' : 'Use “Create a fruit batch” to start. Existing prediction history is unchanged.'}</div>`;
+      }
+
+      function batchCard(batch) {
+        const risk = String(batch.risk_level || 'Unassessed').toLowerCase();
+        const shelf = batch.estimated_shelf_min == null
+          ? 'Not estimated'
+          : `${batch.estimated_shelf_min}–${batch.estimated_shelf_max} days`;
+        const storage = batch.storage_temperature == null
+          ? 'Not recorded'
+          : `${batch.storage_temperature} °C · ${batch.humidity}% RH`;
+        const selected = batch.id === state.selectedId ? ' selected' : '';
+        return `<article class="batch${selected}">
+          <div class="batch-top">
+            <div><div class="batch-title"><strong>${html(batch.batch_code)}</strong><span class="fruit-tag">${html(batch.fruit_type)}</span></div>
+              <div class="batch-sub">${html(batch.quantity)} units · Received ${html(batch.date_received)}</div></div>
+            <span class="risk ${risk}">${html(batch.risk_level || 'Unassessed')}</span>
+          </div>
+          <div class="batch-data">
+            <div><span>Observed condition</span><b>${html(batch.last_condition)}</b></div>
+            <div><span>Staff visual grade</span><b>${html(batch.quality_grade || 'Not recorded')}</b></div>
+            <div><span>Shelf-life estimate</span><b>${html(shelf)}</b></div>
+            <div><span>Storage</span><b>${html(storage)}</b></div>
+            <div><span>Priority score</span><b>${batch.priority_score == null ? '—' : html(batch.priority_score)}</b></div>
+            <div><span>Inspection views</span><b>${html(batch.image_count || 0)} photo(s)</b></div>
+          </div>
+          <div class="batch-foot">
+            <button class="btn" data-action="inspect" data-id="${batch.id}">＋ Inspect / manage</button>
+            <a class="btn secondary" href="${API}/api/batches/${batch.id}/qr" target="_blank" rel="noreferrer">▦ QR code</a>
+          </div>
+        </article>`;
+      }
+
+      function closeSelected() {
+        state.selectedId = null;
+        $('selectedCard').hidden = true;
+        renderBatches();
+      }
+
+      function renderSelected(batch) {
+        state.selectedId = batch.id;
+        $('selectedCard').hidden = false;
+        $('selectedTitle').textContent = `${batch.batch_code} · ${batch.fruit_type}`;
+        $('selectedSummary').textContent = `${batch.quantity} unit(s) · ${batch.risk_level} estimated risk`;
+        $('selectedDetails').innerHTML = `
+          <div class="explanation"><strong>Suggested action · planning estimate</strong>${html(batch.recommended_action || 'No recommendation yet.')}</div>
+          <div class="explanation"><strong>Why this batch is ranked here</strong>${
+            batch.risk_factors?.length ? batch.risk_factors.map(item => `• ${html(item)}`).join('<br>') : 'No assessment factors are available yet.'
+          }<br><br><span>${html(batch.estimate_basis || '')}</span></div>
+          ${batch.quality_notes ? `<div class="explanation"><strong>Staff visual notes</strong>${html(batch.quality_notes)}</div>` : ''}
+          ${batch.last_views?.length ? `<div class="view-gallery">${batch.last_views.map(view => `<a href="${API}${html(view.annotated_url || view.uploaded_url)}" target="_blank" rel="noreferrer"><img src="${API}${html(view.annotated_url || view.uploaded_url)}" alt="${html(view.view)} inspection view"><b>${html(view.view)}</b> · ${html(view.detection_count)} detection(s)</a>`).join('')}</div>` : ''}
+          <div class="section-label">New multi-side inspection</div>
+          <form id="inspectionForm">
+            <label class="field full">Photos · up to ${MAX_IMAGES}; JPG/PNG, 10 MB each
+              <input id="inspectionPhotos" name="images" type="file" accept="image/jpeg,image/png" multiple>
+            </label>
+            <div id="viewFiles" class="view-files"></div>
+            <div class="form-grid" style="margin-top:10px">
+              <label class="field">Staff-recorded grade<select name="quality_grade"><option value="">Not assessed</option><option>Excellent</option><option>Good</option><option>Moderate</option><option>Poor</option><option>Severely deteriorated</option></select></label>
+              <label class="field">Color / appearance<select name="appearance"><option value="not_checked">Not checked</option><option value="normal">Typical</option><option value="minor_discoloration">Slight discoloration</option><option value="noticeable_discoloration">Noticeable discoloration</option><option value="severe_discoloration">Severe discoloration</option></select></label>
+              <label class="field">Bruising<select name="bruising"><option value="not_checked">Not checked</option><option value="none">None observed</option><option value="minor">Minor</option><option value="moderate">Moderate</option><option value="severe">Severe</option></select></label>
+              <label class="field">Surface condition<select name="surface"><option value="not_checked">Not checked</option><option value="intact">Intact</option><option value="minor_damage">Minor damage</option><option value="moderate_damage">Moderate damage</option><option value="severe_damage">Severe damage</option></select></label>
+              <label class="field">Possible mold<select name="mold"><option value="not_checked">Not checked</option><option value="not_observed">Not observed</option><option value="observed">Observed · isolate for review</option></select></label>
+              <label class="field full">Staff notes<textarea name="quality_notes" rows="2" maxlength="1000" placeholder="Visible observations; not an AI grade."></textarea></label>
+            </div>
+            <p class="hint">Repeated views can show the same fruit more than once. Detection totals are image observations—not a unique piece count. Staff grade and checklist remain separate from YOLO results.</p>
+            <div class="actions"><button class="btn" type="submit">◎ Save inspection</button>
+              <button class="btn secondary" type="button" data-action="reading" data-id="${batch.id}">＋ Add storage reading</button></div>
+          </form>
+          <div class="section-label">Storage reading history</div>
+          <div id="readingHistory" class="small">Loading readings…</div>
+          <div class="section-label">Record actual food waste</div>
+          <form id="wasteForm" class="form-grid">
+            <label class="field">Discarded units<input name="quantity" type="number" min="1" max="${batch.quantity}" required placeholder="Quantity"></label>
+            <label class="field">Reason<input name="reason" maxlength="500" required placeholder="Observed reason"></label>
+            <div class="field full"><button class="btn secondary" type="submit" ${batch.quantity < 1 ? 'disabled' : ''}>Record actual waste</button></div>
+          </form>
+          <div class="footnote">Actual waste updates available stock. It remains separate from estimated deterioration risk.</div>`;
+        renderBatches();
+        bindInspectionForm(batch);
+        bindWasteForm(batch);
+        loadReadings(batch.id);
+      }
+
+      async function loadReadings(batchId) {
+        try {
+          const response = await request(`/api/batches/${batchId}/readings`);
+          const container = $('readingHistory');
+          if (!container) return;
+          const readings = response.readings || [];
+          container.innerHTML = readings.length
+            ? readings.map(reading => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #edf2ef"><span>${html(reading.observed_at)} · ${html(reading.source)}</span><b>${html(reading.temperature)} °C / ${html(reading.humidity)}% RH</b></div>`).join('')
+            : 'No storage readings recorded yet.';
+        } catch (error) {
+          const container = $('readingHistory');
+          if (container) container.textContent = error.message;
+        }
+      }
+
+      async function bindInspectionForm(batch) {
+        const input = $('inspectionPhotos');
+        const list = $('viewFiles');
+        input.addEventListener('change', () => {
+          const files = Array.from(input.files || []);
+          if (files.length > MAX_IMAGES) {
+            input.value = '';
+            list.textContent = `Choose at most ${MAX_IMAGES} photos.`;
+            return;
+          }
+          if (files.some(file => !['image/jpeg', 'image/png'].includes(file.type) || file.size > 10 * 1024 * 1024)) {
+            input.value = '';
+            list.textContent = 'Use JPG or PNG photos up to 10 MB each.';
+            return;
+          }
+          list.innerHTML = files.map((file, index) => `<label class="view-file"><span title="${html(file.name)}">${html(file.name)}</span><select data-view-index="${index}" aria-label="View for ${html(file.name)}"><option>Front</option><option>Back</option><option>Left</option><option>Right</option><option>Top</option><option>Other</option></select><button type="button" data-remove-file="${index}" aria-label="Remove photo">×</button></label>`).join('');
+          list.querySelectorAll('[data-remove-file]').forEach(button => button.addEventListener('click', () => {
+            const removeIndex = Number(button.dataset.removeFile);
+            const transfer = new DataTransfer();
+            Array.from(input.files).forEach((fileItem, fileIndex) => { if (fileIndex !== removeIndex) transfer.items.add(fileItem); });
+            input.files = transfer.files;
+            input.dispatchEvent(new Event('change'));
+          }));
+        });
+
+        $('inspectionForm').addEventListener('submit', async event => {
+          event.preventDefault();
+          const files = Array.from(input.files || []);
+          if (!files.length) {
+            notify('Choose at least one inspection image.', true);
+            return;
+          }
+          const button = event.submitter;
+          button.disabled = true;
+          button.textContent = 'Inspecting photos…';
+          try {
+            const form = event.currentTarget;
+            const data = new FormData();
+            files.forEach(file => data.append('images', file));
+            data.append('views', JSON.stringify(Array.from(list.querySelectorAll('[data-view-index]'), select => select.value)));
+            data.append('quality_grade', form.elements.quality_grade.value);
+            data.append('quality_notes', form.elements.quality_notes.value);
+            data.append('quality_details', JSON.stringify({
+              appearance: form.elements.appearance.value,
+              bruising: form.elements.bruising.value,
+              surface: form.elements.surface.value,
+              mold: form.elements.mold.value,
+            }));
+            const response = await request(`/api/batches/${batch.id}/inspect`, { method: 'POST', body: data });
+            notify(`Inspection saved: ${response.inspection.views.length} view(s), ${response.inspection.detections.length} detection(s).`);
+            await refresh();
+          } catch (error) {
+            notify(error.message, true);
+          } finally {
+            button.disabled = false;
+            button.textContent = '◎ Save inspection';
+          }
+        });
+      }
+
+      function bindWasteForm(batch) {
+        $('wasteForm').addEventListener('submit', async event => {
+          event.preventDefault();
+          const button = event.submitter;
+          button.disabled = true;
+          try {
+            const form = event.currentTarget;
+            await request(`/api/batches/${batch.id}/waste`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ quantity: form.elements.quantity.value, reason: form.elements.reason.value }),
+            });
+            notify('Actual waste recorded and batch stock updated.');
+            await refresh();
+          } catch (error) {
+            notify(error.message, true);
+          } finally {
+            button.disabled = false;
+          }
+        });
+      }
+
+      async function addReading(batchId) {
+        const temperature = prompt('Enter the current manual temperature in °C:');
+        if (temperature === null) return;
+        const humidity = prompt('Enter the current manual humidity in %:');
+        if (humidity === null) return;
+        try {
+          await request(`/api/batches/${batchId}/readings`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ temperature, humidity, source: 'manual' }),
+          });
+          notify('Manual storage reading recorded.');
+          await refresh();
+        } catch (error) {
+          notify(error.message, true);
+        }
+      }
+
+      $('createBatchForm').elements.date_received.value = new Date().toISOString().slice(0, 10);
+      $('createBatchForm').elements.date_received.max = new Date().toISOString().slice(0, 10);
+      $('createBatchForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const fields = form.elements;
+        const temperature = fields.storage_temperature.value;
+        const humidity = fields.humidity.value;
+        if ((temperature === '') !== (humidity === '')) {
+          notify('Enter both temperature and humidity, or leave both blank.', true);
+          return;
+        }
+        const button = event.submitter;
+        button.disabled = true;
+        try {
+          const payload = {
+            fruit_type: fields.fruit_type.value,
+            quantity: Number(fields.quantity.value),
+            date_received: fields.date_received.value,
+            storage_temperature: temperature === '' ? null : Number(temperature),
+            humidity: humidity === '' ? null : Number(humidity),
+          };
+          await request('/api/batches', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          form.reset();
+          form.elements.date_received.value = new Date().toISOString().slice(0, 10);
+          notify('Batch created. Add inspection photos when ready.');
+          await refresh();
+        } catch (error) {
+          notify(error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('batchList').addEventListener('click', event => {
+        const button = event.target.closest('[data-action="inspect"]');
+        if (!button) return;
+        const batch = state.batches.find(item => item.id === Number(button.dataset.id));
+        if (batch) {
+          renderSelected(batch);
+          $('selectedCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+      $('selectedDetails').addEventListener('click', event => {
+        const button = event.target.closest('[data-action="reading"]');
+        if (button) addReading(Number(button.dataset.id));
+      });
+      $('closeSelected').addEventListener('click', closeSelected);
+      $('refreshButton').addEventListener('click', refresh);
+      $('batchSearch').addEventListener('input', renderBatches);
+      refresh();
+    })();
+  </script>
+</body>
+</html>

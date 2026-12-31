@@ -1,0 +1,50 @@
+# JavaScript build output and dependencies
+node_modules/
+dist/
+frontend/dist/
+
+# Python environments, caches, and bytecode
+.venv/
+.venv*/
+venv/
+env/
+ENV/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.pyc
+*.pyo
+*.pyd
+
+# Local secrets and credentials
+.env
+*.env
+!.env.example
+secrets/
+**/secrets.*
+**/credentials.*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime data
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+backend/uploads/
+backend/outputs/
+
+# Keep the model used by the application; ignore other local model artifacts.
+backend/models/*
+!backend/models/best.pt
+
+# Temporary files and operating-system metadata
+*.tmp
+*.temp
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f29">
+  <title>Account Portal · FruiSense AI</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #19382f;
+      --muted: #748a81;
+      --green: #157b61;
+      --dark: #102f29;
+      --mint: #e7f5ed;
+      --paper: #f4f8f5;
+      --line: #e0eae4;
+      --red: #ac4638;
+      --amber: #94651a;
+      font: 14px/1.5 "Segoe UI", Inter, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; color: var(--ink); background: var(--paper); }
+    button, input, select, textarea { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; }
+    .auth-layout { min-height: 100vh; display: grid; grid-template-columns: minmax(270px, .75fr) minmax(380px, 1fr); }
+    .story { position: relative; overflow: hidden; min-height: 100vh; padding: 38px clamp(25px, 5vw, 70px); display: flex; flex-direction: column; justify-content: space-between; color: #e5f1eb; background: radial-gradient(circle at 85% 13%, #24836a 0, transparent 32%), linear-gradient(150deg, #102f29, #174b3e); }
+    .story:after { position: absolute; right: -120px; bottom: -180px; width: 440px; height: 440px; border: 1px solid #ffffff17; border-radius: 50%; content: ""; box-shadow: 0 0 0 45px #ffffff08, 0 0 0 90px #ffffff05; }
+    .brand { position: relative; z-index: 1; display: flex; align-items: center; gap: 11px; }
+    .brand-mark { width: 41px; height: 41px; display: grid; place-items: center; border-radius: 13px; color: #0c4031; background: #54d6ad; font-size: 20px; }
+    .brand strong, .brand small { display: block; }
+    .brand strong { color: white; font-size: 16px; }
+    .brand small { color: #9ec5b4; font-size: 9px; letter-spacing: 1.6px; }
+    .story-copy { position: relative; z-index: 1; max-width: 510px; padding: 58px 0; }
+    .story-copy .eyebrow { color: #8cdbb9; font-size: 10px; font-weight: 850; letter-spacing: 1.6px; text-transform: uppercase; }
+    .story-copy h1 { margin: 12px 0; color: #fff; font-size: clamp(32px, 5vw, 57px); line-height: 1.03; letter-spacing: -1.8px; }
+    .story-copy p { max-width: 440px; color: #b7d1c5; font-size: 13px; line-height: 1.75; }
+    .role-list { display: grid; gap: 9px; margin-top: 25px; }
+    .role-item { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border: 1px solid #ffffff1c; border-radius: 10px; background: #ffffff09; }
+    .role-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; color: #9ae1c2; background: #64c99b1d; font-size: 15px; }
+    .role-item strong, .role-item span { display: block; }
+    .role-item strong { color: white; font-size: 11px; }
+    .role-item span { color: #a9c8b9; font-size: 9px; }
+    .story-footer { position: relative; z-index: 1; color: #8fb2a3; font-size: 9px; }
+    .main { min-width: 0; padding: 18px clamp(15px, 4vw, 44px) 42px; }
+    .topline { display: flex; justify-content: flex-end; gap: 7px; color: var(--muted); font-size: 10px; }
+    .topline a { color: var(--green); font-weight: 750; }
+    .auth-card { width: min(475px, 100%); margin: clamp(34px, 8vh, 82px) auto 0; padding: clamp(22px, 4vw, 34px); border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: 0 18px 50px #173a3010; }
+    .auth-heading .eyebrow { color: var(--green); font-size: 9px; font-weight: 850; letter-spacing: 1.4px; text-transform: uppercase; }
+    .auth-heading h2 { margin: 5px 0 3px; font-size: 24px; letter-spacing: -.5px; }
+    .auth-heading p { margin: 0; color: var(--muted); font-size: 11px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 20px 0 16px; padding: 4px; border-radius: 9px; background: #f1f5f2; }
+    .tabs button { padding: 8px; border: 0; border-radius: 7px; color: #70867c; background: transparent; font-size: 10px; font-weight: 750; }
+    .tabs button.active { color: #245c46; background: #fff; box-shadow: 0 1px 5px #173a3012; }
+    form { display: grid; gap: 11px; }
+    .field { display: grid; gap: 5px; color: #526e63; font-size: 10px; font-weight: 750; }
+    .field input, .field select, .field textarea { width: 100%; min-width: 0; padding: 10px 11px; border: 1px solid #dce8e1; border-radius: 8px; outline: none; color: #244b3e; background: #fbfdfb; font-size: 11px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #69b294; box-shadow: 0 0 0 3px #69b29420; }
+    .field textarea { min-height: 65px; resize: vertical; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 37px; padding: 8px 12px; border: 1px solid transparent; border-radius: 8px; color: #fff; background: var(--green); font-size: 10px; font-weight: 800; }
+    .btn:hover { background: #116951; }
+    .btn.secondary { border-color: #dceae2; color: #316a55; background: #edf6f0; }
+    .btn.ghost { border-color: #e2ebe5; color: #647d72; background: #fff; }
+    .btn.danger { border-color: #f0d7d0; color: var(--red); background: #fff2ee; }
+    .btn:disabled { opacity: .58; cursor: wait; }
+    .full { width: 100%; margin-top: 3px; }
+    .help { color: #83948d; font-size: 9px; line-height: 1.5; }
+    .status-message { margin: 11px 0; padding: 10px 12px; border: 1px solid #d3e9d8; border-radius: 8px; color: #276046; background: #eff8f1; font-size: 10px; }
+    .status-message.error { border-color: #efcfc6; color: #923d30; background: #fff1ed; }
+    .status-message[hidden] { display: none; }
+    .trust { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; padding-top: 13px; border-top: 1px solid #edf2ef; color: #80928a; font-size: 9px; line-height: 1.5; }
+    .trust b { color: #4c6e5c; }
+    .dashboard { display: none; }
+    .dashboard.active { display: block; }
+    .dash-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0 17px; }
+    .dash-top .eyebrow { color: var(--green); font-size: 9px; font-weight: 850; letter-spacing: 1.4px; text-transform: uppercase; }
+    .dash-top h2 { margin: 3px 0 0; font-size: 21px; letter-spacing: -.4px; }
+    .user-chip { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 22px; background: white; }
+    .avatar { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: #1b6d50; background: #dcf1e4; font-size: 10px; font-weight: 850; }
+    .user-chip strong, .user-chip small { display: block; }
+    .user-chip strong { max-width: 130px; overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .user-chip small { color: var(--muted); font-size: 8px; text-transform: capitalize; }
+    .role-hero { padding: 19px; border: 1px solid #cfe7da; border-radius: 13px; background: linear-gradient(115deg, #e1f3e9, #f8fbf8); }
+    .role-hero h3 { margin: 3px 0 4px; font-size: 18px; }
+    .role-hero p { margin: 0; color: #627b70; font-size: 10px; line-height: 1.55; }
+    .dash-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin: 12px 0; }
+    .panel { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .panel.wide { grid-column: 1 / -1; }
+    .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 9px; margin-bottom: 10px; }
+    .panel-head h3 { margin: 0; font-size: 12px; }
+    .panel-head p { margin: 3px 0 0; color: var(--muted); font-size: 9px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .stat { padding: 11px; border: 1px solid #e6eee9; border-radius: 9px; background: #fff; }
+    .stat span, .stat small { display: block; color: var(--muted); font-size: 8px; }
+    .stat strong { display: block; margin: 2px 0; font-size: 20px; }
+    .actions-list { display: grid; gap: 7px; }
+    .action { display: flex; align-items: flex-start; gap: 9px; padding: 9px; border: 1px solid #e8efe9; border-radius: 8px; background: #fbfdfb; }
+    .action-num { width: 21px; height: 21px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 6px; color: #28714f; background: #e4f3e8; font-size: 9px; font-weight: 850; }
+    .action b, .action span { display: block; }
+    .action b { color: #3e5f4e; font-size: 9px; }
+    .action span { margin-top: 2px; color: #7d9087; font-size: 8px; }
+    .activity-list { display: grid; gap: 7px; }
+    .activity-row { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #edf2ef; font-size: 9px; }
+    .activity-row strong, .activity-row span { display: block; }
+    .activity-row span { margin-top: 2px; color: var(--muted); font-size: 8px; }
+    .activity-row > b { color: #356a51; font-size: 9px; white-space: nowrap; }
+    .admin-banner { padding: 18px; border: 1px solid #eadcbd; border-radius: 12px; background: linear-gradient(110deg, #fff7e6, #fffdfa); }
+    .admin-banner h3 { margin: 4px 0; font-size: 18px; }
+    .admin-banner p { margin: 0; color: #786947; font-size: 10px; }
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .admin-tools { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 11px; margin: 12px 0; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 510px; border-collapse: collapse; text-align: left; }
+    th { padding: 7px 6px; color: #82948c; font-size: 8px; letter-spacing: .5px; text-transform: uppercase; }
+    td { padding: 8px 6px; border-top: 1px solid #edf2ef; color: #526f63; font-size: 8px; vertical-align: middle; }
+    td select { max-width: 112px; padding: 5px; border: 1px solid #dce8e1; border-radius: 6px; color: #315846; background: white; font-size: 8px; }
+    .audit-list { display: grid; gap: 7px; max-height: 300px; overflow: auto; }
+    .audit-entry { padding: 8px; border-radius: 7px; background: #f6f9f7; }
+    .audit-entry b { display: block; color: #426451; font-size: 8px; }
+    .audit-entry span { display: block; margin-top: 2px; color: #81928a; font-size: 8px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 7px; }
+    .hidden { display: none !important; }
+    @media (max-width: 900px) {
+      .auth-layout { grid-template-columns: .75fr 1fr; }
+      .story { padding: 27px; }
+      .role-item { padding: 8px; }
+      .admin-tools { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .auth-layout { grid-template-columns: 1fr; }
+      .story { min-height: auto; padding: 18px 20px; }
+      .story-copy { padding: 28px 0 10px; }
+      .story-copy h1 { font-size: 32px; }
+      .story-copy p, .role-list, .story-footer { display: none; }
+      .main { padding-top: 14px; }
+      .auth-card { margin-top: 15px; }
+      .topline { justify-content: center; }
+    }
+    @media (max-width: 500px) {
+      .dash-top { align-items: flex-start; flex-direction: column; }
+      .dash-grid, .admin-tools { grid-template-columns: 1fr; }
+      .panel.wide { grid-column: auto; }
+      .admin-stats { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(3, 1fr); }
+      .dash-top h2 { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-layout">
+    <aside class="story">
+      <a class="brand" href="/portal-login.html"><span class="brand-mark">✿</span><span><strong>FruiSense AI</strong><small>ROLE-BASED WORKSPACE</small></span></a>
+      <div class="story-copy">
+        <div class="eyebrow">One food system · Different workspaces</div>
+        <h1>Tools that fit the work you do.</h1>
+        <p>Secure project accounts with role-specific workspaces for the people who grow, stock, and move fresh produce.</p>
+        <div class="role-list">
+          <div class="role-item"><div class="role-icon">♧</div><div><strong>Farmers</strong><span>Harvest intake · Field inspections · Storage notes</span></div></div>
+          <div class="role-item"><div class="role-icon">▤</div><div><strong>Retailers</strong><span>Stock intake · Shelf checks · Rotation actions</span></div></div>
+          <div class="role-item"><div class="role-icon">⇄</div><div><strong>Wholesalers</strong><span>Consignments · Grade checks · Dispatch logs</span></div></div>
+          <div class="role-item"><div class="role-icon">⚙</div><div><strong>Administrators</strong><span>Approve accounts · Manage roles · Review audit events</span></div></div>
+        </div>
+      </div>
+      <div class="story-footer">Project demonstration portal. Existing detection pages remain separate and unchanged.</div>
+    </aside>
+    <main class="main">
+      <div class="topline"><span>Want to inspect fruit instead?</span><a href="/inspection-studio.html">Open Inspection Studio ↗</a></div>
+      <div id="authView" class="auth-card">
+        <div class="auth-heading"><div class="eyebrow">Welcome to the workspace</div><h2 id="authTitle">Sign in</h2><p id="authSubtitle">Choose the workspace for your role.</p></div>
+        <div class="tabs"><button id="loginTab" class="active" type="button">Sign in</button><button id="registerTab" type="button">Request an account</button></div>
+        <div id="authMessage" class="status-message" role="status" hidden></div>
+        <form id="loginForm">
+          <label class="field">Email address<input name="email" type="email" autocomplete="username" maxlength="254" required placeholder="you@organization.com"></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="current-password" maxlength="256" required placeholder="Your password"></label>
+          <button class="btn full" type="submit">Sign in to workspace</button>
+        </form>
+        <form id="registerForm" class="hidden">
+          <label class="field">Full name<input name="display_name" autocomplete="name" maxlength="100" required placeholder="Your name"></label>
+          <label class="field">Work email<input name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@organization.com"></label>
+          <label class="field">Your role<select name="role" required><option value="farmer">Farmer · grower / producer</option><option value="retailer">Retailer · shop / food store</option><option value="wholesaler">Wholesaler · distributor</option></select></label>
+          <label class="field">Password<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="256" required placeholder="At least 10 characters"></label>
+          <button class="btn full" type="submit">Request account approval</button>
+          <span class="help">New accounts start pending. Only an administrator can activate them. Administrator accounts are created from the server, not by public registration.</span>
+        </form>
+        <div class="trust"><span>♧</span><span><b>Separate role dashboards.</b> This portal’s activity log is user-scoped. It does not claim that existing shared predictions or batch records belong to an individual account.</span></div>
+      </div>
+
+      <section id="userDashboard" class="dashboard">
+        <div class="dash-top">
+          <div><div class="eyebrow" id="userRoleLabel">Role workspace</div><h2 id="userWelcome">Welcome</h2></div>
+          <div class="toolbar"><div class="user-chip"><span id="userAvatar" class="avatar">FS</span><span><strong id="userName"></strong><small id="userRole"></small></span></div><button id="userLogout" class="btn ghost" type="button">Sign out</button></div>
+        </div>
+        <div id="userRoleHero" class="role-hero"></div>
+        <div class="stats">
+          <div class="stat"><span>Your recorded activities</span><strong id="userActivityCount">0</strong><small>Account-owned entries</small></div>
+          <div class="stat"><span>Units you logged</span><strong id="userUnits">0</strong><small>Manual activity quantities</small></div>
+          <div class="stat"><span>Account status</span><strong id="userStatus">Active</strong><small>Portal access</small></div>
+        </div>
+        <div class="dash-grid">
+          <section class="panel">
+            <div class="panel-head"><div><h3 id="activityFormTitle">Record an activity</h3><p>Saved to your account’s portal activity log.</p></div></div>
+            <div id="userMessage" class="status-message" role="status" hidden></div>
+            <form id="activityForm">
+              <label class="field">Activity type<select name="activity_type" id="activityType" required></select></label>
+              <div class="field-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px">
+                <label class="field">Fruit type<input name="fruit_type" maxlength="40" placeholder="e.g. Apple"></label>
+                <label class="field">Quantity<input name="quantity" type="number" min="0" max="1000000" value="0" required></label>
+              </div>
+              <label class="field" style="margin-top:9px">Notes<textarea name="notes" maxlength="500" placeholder="Optional notes about this work"></textarea></label>
+              <button class="btn full" type="submit">Save my activity</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h3>Your role-specific workflow</h3><p>A practical starting point for this workspace.</p></div></div>
+            <div id="roleActions" class="actions-list"></div>
+            <div class="toolbar" style="margin-top:11px"><a class="btn secondary" href="/inspection-studio.html">Open fruit inspection</a><a class="btn ghost" href="/field-console.html">Open batch console</a></div>
+          </section>
+          <section class="panel wide">
+            <div class="panel-head"><div><h3>Your activity history</h3><p>Only records submitted by your signed-in account appear here.</p></div></div>
+            <div id="activityList" class="activity-list"></div>
+          </section>
+        </div>
+        <p class="help">Inspection Studio and Field Console are existing shared project tools. This standalone portal does not yet enforce account ownership on those legacy endpoints.</p>
+      </section>
+
+      <section id="adminDashboard" class="dashboard">
+        <div class="dash-top">
+          <div><div class="eyebrow">Administrator control center</div><h2>Accounts, access, and audit</h2></div>
+          <div class="toolbar"><div class="user-chip"><span class="avatar">AD</span><span><strong id="adminName"></strong><small>administrator</small></span></div><button id="adminLogout" class="btn ghost" type="button">Sign out</button></div>
+        </div>
+        <div class="admin-banner"><div class="eyebrow">Access governance</div><h3>Review account requests and role access.</h3><p>Approve farmer, retailer, and wholesaler accounts. Administrator roles can only be provisioned from the server CLI.</p></div>
+        <div class="admin-stats">
+          <div class="stat"><span>Total accounts</span><strong id="adminTotal">0</strong><small>All portal roles</small></div>
+          <div class="stat"><span>Active</span><strong id="adminActive">0</strong><small>Can sign in</small></div>
+          <div class="stat"><span>Pending approval</span><strong id="adminPending">0</strong><small>Awaiting review</small></div>
+          <div class="stat"><span>Suspended</span><strong id="adminSuspended">0</strong><small>Sign-in blocked</small></div>
+        </div>
+        <div id="adminMessage" class="status-message" role="status" hidden></div>
+        <div class="admin-tools">
+          <section class="panel">
+            <div class="panel-head"><div><h3>Account access</h3><p>Update role and account status together.</p></div><button id="reloadUsers" class="btn ghost" type="button">Refresh</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Account</th><th>Role</th><th>Status</th><th>Save</th></tr></thead><tbody id="userRows"></tbody></table></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><div><h3>Recent audit events</h3><p>Account lifecycle and administrative actions.</p></div></div>
+            <div id="auditList" class="audit-list"></div>
+          </section>
+        </div>
+        <div class="help">This portal administers its own account store. It does not change or assign ownership to the existing EcoVision prediction or inventory database.</div>
+      </section>
+    </main>
+  </div>
+  <div id="globalMessage" class="status-message" style="position:fixed;right:18px;bottom:18px;z-index:10;max-width:min(420px,calc(100vw - 36px));box-shadow:0 10px 30px #173a3020" role="status" hidden></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const API = new URLSearchParams(location.search).get('api') || 'http://localhost:5001';
+      const $ = id => document.getElementById(id);
+      let csrfToken = '';
+      let activeUser = null;
+      let messageTimer;
+      const roleCopy = {
+        farmer: {
+          title: 'Farmer workspace',
+          headline: 'From harvest to careful handling.',
+          description: 'Capture harvest and field observations, monitor storage manually, and keep a traceable record of dispatch decisions.',
+          activities: ['Harvest intake', 'Field inspection', 'Storage check', 'Dispatch'],
+          actions: [
+            ['01', 'Record harvest intake', 'Log crop, quantity, and harvest notes.'],
+            ['02', 'Inspect before packing', 'Capture different fruit views in the inspection studio.'],
+            ['03', 'Review storage and dispatch', 'Record handling notes before produce leaves the farm.'],
+          ],
+        },
+        retailer: {
+          title: 'Retailer workspace',
+          headline: 'Keep stock moving at the right time.',
+          description: 'Track intake and shelf checks, identify stock that needs attention, and record rotation or waste-reduction actions.',
+          activities: ['Stock intake', 'Shelf inspection', 'Priority sale', 'Donation', 'Waste record'],
+          actions: [
+            ['01', 'Record stock intake', 'Log quantity and supplier notes when produce arrives.'],
+            ['02', 'Inspect shelves', 'Capture views and record observations for batches.'],
+            ['03', 'Rotate and act', 'Log priority sale, donation, or actual waste separately.'],
+          ],
+        },
+        wholesaler: {
+          title: 'Wholesaler workspace',
+          headline: 'Coordinate quality across consignments.',
+          description: 'Record consignment intake, grade-check observations, storage readings, and shipment dispatch notes.',
+          activities: ['Consignment intake', 'Grade check', 'Storage check', 'Shipment dispatch'],
+          actions: [
+            ['01', 'Register a consignment', 'Keep quantities and receiving notes traceable.'],
+            ['02', 'Check grade and storage', 'Record staff observations separately from AI detections.'],
+            ['03', 'Prepare dispatch', 'Log shipment quantities and handling details.'],
+          ],
+        },
+      };
+
+      function escapeHtml(value) {
+        return String(value ?? '').replace(/[&<>"']/g, character => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+        })[character]);
+      }
+
+      function showMessage(element, message, error = false) {
+        element.textContent = message;
+        element.classList.toggle('error', error);
+        element.hidden = false;
+      }
+
+      function notify(message, error = false) {
+        showMessage($('globalMessage'), message, error);
+        clearTimeout(messageTimer);
+        messageTimer = setTimeout(() => { $('globalMessage').hidden = true; }, 4500);
+      }
+
+      async function api(path, options = {}) {
+        const headers = new Headers(options.headers || {});
+        if (options.method && options.method !== 'GET') {
+          headers.set('X-CSRF-Token', csrfToken);
+          if (options.body && !(options.body instanceof FormData)) headers.set('Content-Type', 'application/json');
+        }
+        let response;
+        try {
+          response = await fetch(`${API}${path}`, {
+            ...options,
+            headers,
+            credentials: 'include',
+          });
+        } catch (_error) {
+          throw new Error('The account service is unavailable. Start the FruiSense account portal on port 5001.');
+        }
+        const payload = await response.json().catch(() => ({}));
+        if (response.status === 401 && path !== '/api/login') {
+          showAuth();
+          throw new Error(payload.error || 'Please sign in again.');
+        }
+        if (!response.ok) throw new Error(payload.error || `Request failed (${response.status}).`);
+        return payload;
+      }
+
+      async function loadCsrf() {
+        const result = await api('/api/csrf');
+        csrfToken = result.csrf_token;
+      }
+
+      function setAuthMode(mode) {
+        $('authMessage').hidden = true;
+        const loginMode = mode === 'login';
+        $('loginForm').classList.toggle('hidden', !loginMode);
+        $('registerForm').classList.toggle('hidden', loginMode);
+        $('loginTab').classList.toggle('active', loginMode);
+        $('registerTab').classList.toggle('active', !loginMode);
+        $('authTitle').textContent = loginMode ? 'Sign in' : 'Request an account';
+        $('authSubtitle').textContent = loginMode
+          ? 'Sign in to your farmer, retailer, wholesaler, or admin workspace.'
+          : 'Select your operational role. New accounts require admin approval.';
+      }
+
+      function showAuth(message = '', error = false) {
+        activeUser = null;
+        $('authView').classList.remove('hidden');
+        $('userDashboard').classList.remove('active');
+        $('adminDashboard').classList.remove('active');
+        if (message) showMessage($('authMessage'), message, error);
+      }
+
+      function roleOptions(selectedRole) {
+        return ['farmer', 'retailer', 'wholesaler'].map(role =>
+          `<option value="${role}" ${role === selectedRole ? 'selected' : ''}>${role}</option>`
+        ).join('');
+      }
+
+      async function showUserDashboard(user) {
+        activeUser = user;
+        $('authView').classList.add('hidden');
+        $('adminDashboard').classList.remove('active');
+        $('userDashboard').classList.add('active');
+        const copy = roleCopy[user.role];
+        $('userRoleLabel').textContent = copy.title;
+        $('userWelcome').textContent = `Welcome, ${user.display_name}`;
+        $('userName').textContent = user.display_name;
+        $('userRole').textContent = user.role;
+        $('userAvatar').textContent = user.display_name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+        $('userStatus').textContent = user.status;
+        $('userRoleHero').innerHTML = `<div class="eyebrow">${escapeHtml(copy.title)}</div><h3>${escapeHtml(copy.headline)}</h3><p>${escapeHtml(copy.description)}</p>`;
+        $('activityType').innerHTML = copy.activities.map(item => `<option>${escapeHtml(item)}</option>`).join('');
+        $('roleActions').innerHTML = copy.actions.map(([number, title, detail]) =>
+          `<div class="action"><span class="action-num">${number}</span><span><b>${escapeHtml(title)}</b><span>${escapeHtml(detail)}</span></span></div>`
+        ).join('');
+        await refreshUserData();
+      }
+
+      async function refreshUserData() {
+        const data = await api('/api/dashboard');
+        $('userActivityCount').textContent = data.totals.activity_count ?? 0;
+        $('userUnits').textContent = data.totals.units_recorded ?? 0;
+        $('userStatus').textContent = data.user.status;
+        $('activityList').innerHTML = data.activities.length
+          ? data.activities.map(item => `<div class="activity-row"><div><strong>${escapeHtml(item.activity_type)}${item.fruit_type ? ` · ${escapeHtml(item.fruit_type)}` : ''}</strong><span>${escapeHtml(item.created_at)}${item.notes ? ` · ${escapeHtml(item.notes)}` : ''}</span></div><b>${escapeHtml(item.quantity)} unit(s)</b></div>`).join('')
+          : '<div class="help">No activity entries yet. Log your first role-specific task above.</div>';
+      }
+
+      async function showAdminDashboard(user) {
+        activeUser = user;
+        $('authView').classList.add('hidden');
+        $('userDashboard').classList.remove('active');
+        $('adminDashboard').classList.add('active');
+        $('adminName').textContent = user.display_name;
+        await refreshAdminData();
+      }
+
+      async function refreshAdminData() {
+        const [overview, accounts] = await Promise.all([
+          api('/api/admin/overview'),
+          api('/api/admin/users'),
+        ]);
+        $('adminTotal').textContent = overview.totals.total_users ?? 0;
+        $('adminActive').textContent = overview.totals.active_users ?? 0;
+        $('adminPending').textContent = overview.totals.pending_users ?? 0;
+        $('adminSuspended').textContent = overview.totals.suspended_users ?? 0;
+        $('userRows').innerHTML = accounts.users.length
+          ? accounts.users.map(user => `<tr data-user-row="${user.id}">
+              <td><b>${escapeHtml(user.display_name)}</b><br>${escapeHtml(user.email)}<br><span>${escapeHtml(user.last_login_at || 'No sign-in yet')}</span></td>
+              <td><select data-user-role="${user.id}" ${user.role === 'administrator' ? 'disabled' : ''}>${roleOptions(user.role)}</select></td>
+              <td><select data-user-status="${user.id}" ${user.role === 'administrator' ? 'disabled' : ''}><option ${user.status === 'pending' ? 'selected' : ''}>pending</option><option ${user.status === 'active' ? 'selected' : ''}>active</option><option ${user.status === 'suspended' ? 'selected' : ''}>suspended</option></select></td>
+              <td><button class="btn secondary" data-save-user="${user.id}" ${user.role === 'administrator' ? 'disabled' : ''}>Save</button></td>
+            </tr>`).join('')
+          : '<tr><td colspan="4">No accounts have registered yet.</td></tr>';
+        $('auditList').innerHTML = overview.audit.length
+          ? overview.audit.map(item => `<div class="audit-entry"><b>${escapeHtml(item.event_type.replaceAll('_', ' '))}</b><span>${escapeHtml(item.actor_email || 'System')}${item.target_email ? ` → ${escapeHtml(item.target_email)}` : ''}${item.details ? ` · ${escapeHtml(item.details)}` : ''}</span><span>${escapeHtml(item.created_at)}</span></div>`).join('')
+          : '<div class="help">No audit activity recorded.</div>';
+      }
+
+      async function refreshDashboard() {
+        if (!activeUser) return;
+        if (activeUser.role === 'administrator') await refreshAdminData();
+        else await refreshUserData();
+      }
+
+      async function logout() {
+        try {
+          await api('/api/logout', { method: 'POST', body: '{}' });
+          csrfToken = '';
+          await loadCsrf();
+          showAuth('You have signed out.');
+        } catch (error) {
+          notify(error.message, true);
+        }
+      }
+
+      $('loginTab').addEventListener('click', () => setAuthMode('login'));
+      $('registerTab').addEventListener('click', () => setAuthMode('register'));
+
+      $('loginForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+          const response = await api('/api/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: form.elements.email.value,
+              password: form.elements.password.value,
+            }),
+          });
+          await loadCsrf();
+          if (response.dashboard === 'admin') await showAdminDashboard(response.user);
+          else await showUserDashboard(response.user);
+          notify(`Signed in to your ${response.user.role} workspace.`);
+        } catch (error) {
+          showMessage($('authMessage'), error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('registerForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+          const response = await api('/api/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              display_name: form.elements.display_name.value,
+              email: form.elements.email.value,
+              password: form.elements.password.value,
+              role: form.elements.role.value,
+            }),
+          });
+          form.reset();
+          setAuthMode('login');
+          showMessage($('authMessage'), response.message);
+        } catch (error) {
+          showMessage($('authMessage'), error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('activityForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        try {
+          const response = await api('/api/activity', {
+            method: 'POST',
+            body: JSON.stringify({
+              activity_type: form.elements.activity_type.value,
+              fruit_type: form.elements.fruit_type.value,
+              quantity: form.elements.quantity.value,
+              notes: form.elements.notes.value,
+            }),
+          });
+          form.elements.fruit_type.value = '';
+          form.elements.quantity.value = '0';
+          form.elements.notes.value = '';
+          showMessage($('userMessage'), 'Your activity was saved to your account.');
+          await refreshUserData();
+        } catch (error) {
+          showMessage($('userMessage'), error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('userRows').addEventListener('click', async event => {
+        const button = event.target.closest('[data-save-user]');
+        if (!button) return;
+        const userId = button.dataset.saveUser;
+        const row = button.closest('[data-user-row]');
+        button.disabled = true;
+        $('adminMessage').hidden = true;
+        try {
+          await api(`/api/admin/users/${userId}`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              role: row.querySelector(`[data-user-role="${userId}"]`).value,
+              status: row.querySelector(`[data-user-status="${userId}"]`).value,
+            }),
+          });
+          showMessage($('adminMessage'), 'Account access updated.');
+          await refreshAdminData();
+        } catch (error) {
+          showMessage($('adminMessage'), error.message, true);
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      $('reloadUsers').addEventListener('click', async () => {
+        try {
+          await refreshAdminData();
+          showMessage($('adminMessage'), 'Account and audit records refreshed.');
+        } catch (error) {
+          showMessage($('adminMessage'), error.message, true);
+        }
+      });
+      $('userLogout').addEventListener('click', logout);
+      $('adminLogout').addEventListener('click', logout);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && activeUser) refreshDashboard().catch(error => notify(error.message, true));
+      });
+
+      async function start() {
+        try {
+          await loadCsrf();
+          const response = await api('/api/me');
+          if (!response.user) {
+            setAuthMode('login');
+            return;
+          }
+          if (response.dashboard === 'admin') await showAdminDashboard(response.user);
+          else await showUserDashboard(response.user);
+        } catch (error) {
+          showAuth(error.message, true);
+        }
+      }
+      start();
+    })();
+  </script>
+</body>
+</html>
